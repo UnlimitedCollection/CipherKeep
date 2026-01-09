@@ -2,12 +2,14 @@ import { useState, useEffect, useMemo } from 'react';
 import { loadSessionKey, clearSessionKey, loadVault, saveVault } from '../lib/store';
 import { getVault, updateVault } from '../lib/vault';
 import PasswordGenerator from './PasswordGenerator';
+import Health from './Health';
 
 export default function Dashboard({ onLock }) {
     const [entries, setEntries] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [showAddForm, setShowAddForm] = useState(false);
+    const [showHealth, setShowHealth] = useState(false);
 
     // Form State
     const [newEntry, setNewEntry] = useState({ title: '', username: '', password: '', url: '', notes: '' });
@@ -157,6 +159,10 @@ export default function Dashboard({ onLock }) {
         );
     }, [entries, searchTerm]);
 
+    if (showHealth) {
+        return <Health entries={entries} onBack={() => setShowHealth(false)} />;
+    }
+
     return (
         <div className="flex-col h-full">
             {/* Header */}
@@ -176,6 +182,7 @@ export default function Dashboard({ onLock }) {
                 {/* Tools Bar (Export/Import) */}
                 {!showAddForm && (
                     <div className="flex-row gap-2 justify-end">
+                        <button className="btn btn-ghost text-xs p-1" onClick={() => setShowHealth(true)} title="Security Audit" style={{ color: 'var(--warning)' }}>🛡️ Audit</button>
                         <button className="btn btn-ghost text-xs p-1" onClick={handleExport} title="Export Encrypted Backup">⬇️ Backup</button>
                         <label className="btn btn-ghost text-xs p-1 cursor-pointer" title="Import Encrypted Backup">
                             ⬆️ Restore
